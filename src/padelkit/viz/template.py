@@ -397,6 +397,34 @@ __PADELKIT_SCRIPT_OPEN__
     scene.background = new THREE.Color(0x090d16);
     scene.fog = new THREE.FogExp2(0x090d16, 0.011);
 
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x182234);
+    const skyPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 18),
+      new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+    );
+    skyPanel.position.set(0, 0, 10);
+    envScene.add(skyPanel);
+    const warmPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfff7ed, side: THREE.DoubleSide })
+    );
+    warmPanel.position.set(8, -10, 5);
+    warmPanel.lookAt(0, 0, 1);
+    envScene.add(warmPanel);
+    const bouncePanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshBasicMaterial({ color: 0x0c4a6e, side: THREE.DoubleSide })
+    );
+    bouncePanel.position.set(0, 0, -6);
+    envScene.add(bouncePanel);
+    const envRT = pmremGen.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.52;
+    pmremGen.dispose();
+    const maxAvatarAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
     // Orbit camera
     const orbitCam = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 150);
     orbitCam.position.set(11.5, -16.8, 8.8);
@@ -472,6 +500,7 @@ __PADELKIT_SCRIPT_OPEN__
         spot.shadow.camera.top = d;
         spot.shadow.camera.bottom = -d;
         spot.shadow.bias = -0.0005;
+        spot.shadow.normalBias = 0.025;
       }
       scene.add(spot);
     });
@@ -1473,6 +1502,12 @@ __PADELKIT_SCRIPT_OPEN__
               const mats = Array.isArray(node.material) ? node.material : [node.material];
               const clonedMats = mats.map((origMat) => {
                 const clonedMat = origMat.clone();
+                for (const tex of [clonedMat.map, clonedMat.normalMap, clonedMat.roughnessMap, clonedMat.aoMap]) {
+                  if (tex && tex.anisotropy < maxAvatarAnisotropy) {
+                    tex.anisotropy = maxAvatarAnisotropy;
+                    tex.needsUpdate = true;
+                  }
+                }
                 if (clonedMat.name === "JerseyMat") {
                   clonedMat.color.setHex(jerseyHex);
                 } else if (clonedMat.name === "ShortsMat") {
