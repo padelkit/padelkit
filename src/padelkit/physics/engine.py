@@ -91,7 +91,7 @@ class BallPhysicsEngine:
         spin_param = (self.ball.radius * omega) / speed_safe
         cl = np.where(
             omega > 1e-6,
-            1.0 / (2.32 + 0.4 / (spin_param + 0.1)),
+            spin_param / (2.32 * spin_param + 0.4),
             0.0,
         )
         f_lift_mag = 0.5 * rho * area * cl * (speed**2)

@@ -87,6 +87,39 @@ def test_magnus_effect_topspin_vs_backspin():
     assert acc_back[2] > acc_flat[2]
 
 
+def test_magnus_lift_continuous_near_zero_spin():
+    engine = BallPhysicsEngine()
+    flat = BallState.from_shot(
+        position=(0.0, -5.0, 1.5),
+        velocity=(0.0, 20.0, 2.0),
+        topspin_rpm=0.0,
+    )
+    tiny_spin = BallState.from_shot(
+        position=(0.0, -5.0, 1.5),
+        velocity=(0.0, 20.0, 2.0),
+        topspin_rpm=1e-4,
+    )
+    high_top = BallState.from_shot(
+        position=(0.0, -5.0, 1.5),
+        velocity=(0.0, 20.0, 2.0),
+        topspin_rpm=2500.0,
+    )
+    high_back = BallState.from_shot(
+        position=(0.0, -5.0, 1.5),
+        velocity=(0.0, 20.0, 2.0),
+        topspin_rpm=-2500.0,
+    )
+
+    acc_flat, _ = engine.compute_acceleration(flat)
+    acc_tiny, _ = engine.compute_acceleration(tiny_spin)
+    acc_top, _ = engine.compute_acceleration(high_top)
+    acc_back, _ = engine.compute_acceleration(high_back)
+
+    assert abs(float(acc_tiny[2] - acc_flat[2])) < 1e-3
+    assert acc_top[2] < acc_flat[2]
+    assert acc_back[2] > acc_flat[2]
+
+
 def test_sliding_vs_rolling_contact_regimes():
     # Glass wall (low friction mu=0.25) vs Concrete wall (high friction mu=0.70)
     engine = BallPhysicsEngine()

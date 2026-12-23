@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Offline self-contained Three.js HTML export (`offline=True` by default on `PadelVisualizer`, `from_parquet`, `from_csv`, `to_html`, `export_html`, and `serve`) bundling a gzip-compressed Three.js r170 runtime (`three`, `OrbitControls`, `GLTFLoader`, `SkeletonUtils`) in `padelkit.viz.vendor` so exported HTML studios run with zero internet access or `file://` restrictions, while preserving lightweight jsDelivr CDN loading via `offline=False`.
 
+### Fixed
+- Made the Magnus lift coefficient `C_L(S)` in `BallPhysicsEngine.compute_acceleration()` continuous as spin approaches zero (`S / (2.32 * S + 0.4)` instead of jumping discontinuously at `omega = 1e-6`).
+
 ## [0.1.0] - 2026-11-09
 
 ### Added
